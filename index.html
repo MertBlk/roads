@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Sonsuz Yol</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud">
+  <div id="speed">0<span> km/s</span></div>
+  <div id="dist">0.0 km</div>
+  <div id="weather">Açık</div>
+  <div class="hud-sep"></div>
+  <div class="hud-label">Hava Durumu</div>
+  <div id="weatherOpts" class="opts"></div>
+</div>
+<div id="help">↑ gaz &nbsp;·&nbsp; ↓ fren &nbsp;·&nbsp; ← → direksiyon &nbsp;·&nbsp; Boşluk el freni</div>
+<div id="touch">
+  <div class="tbtn" id="tl">◀</div>
+  <div class="tbtn" id="tr">▶</div>
+  <div class="tbtn" id="th">✋</div>
+  <div class="tbtn" id="tb">▼</div>
+  <div class="tbtn" id="tg">▲</div>
+</div>
+
+<script>console.log('%c✓ index.html yüklendi', 'color:#4ea1f2;font-weight:bold');</script>
+<script type="module" src="src/main.js?v=5"></script>
+
+</body>
+</html>

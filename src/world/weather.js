@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DAY } from '../config.js?v=5';
+import { DAY } from '../config.js?v=20';
 
 /* Atmosfer = gün-gece döngüsü (temel) + hava durumu (modifikatör).
    - Gün-gece: günün saatine göre güneş yayı, gökyüzü paleti, ışık, yıldız/ay.
@@ -98,6 +98,8 @@ export class Weather {
     this.rain = new Rain(scene);
     this._sunDir = new THREE.Vector3();
   }
+
+  get rainLevel(){ return this.m.rain; }
 
   #setLabel(text){ if(this.labelEl) this.labelEl.textContent = text; }
 

@@ -40,6 +40,9 @@ export const POSTFX = {
   bloomThreshold: 0.68,   // bu parlaklığın üstü ışıldar
   vignette: 0.85,         // köşe kararması
   grain: 0.05,            // film greni miktarı
+  dofFocus: 28,           // netlik mesafesi (m) — bu uzaklık net, ötesi/berisi bulanık
+  dofAperture: 0.00012,   // diyafram (yüksek = daha çok bulanıklık)
+  dofMaxBlur: 0.0024,     // azami bulanıklık
 };
 
 export const CAMERA = {

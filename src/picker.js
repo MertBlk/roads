@@ -1,4 +1,4 @@
-import { WEATHER_OPTIONS } from './world/weather.js?v=5';
+import { WEATHER_OPTIONS } from './world/weather.js?v=20';
 
 /* HUD içindeki hava durumu seçici: hız göstergesinin altında durur,
    tıklanınca havayı anında (yumuşak geçişle) değiştirir. */

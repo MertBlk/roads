@@ -1,5 +1,5 @@
-import { ROAD } from '../config.js?v=5';
-import { mulberry } from '../utils.js?v=5';
+import { ROAD } from '../config.js?v=20';
+import { mulberry } from '../utils.js?v=20';
 
 /* Yol merkez çizgisi: ileriye doğru tembelce üretilir ve saklanır (bir kez üretilen
    nokta değişmez, bu yüzden chunk'lar tutarlı kalır). Eğrilik rastgele "viraj olayları"
@@ -8,8 +8,8 @@ export class Road {
   #pts = [];   // {x,z,y,h}  h = yön açısı
   #genS = 0; #genX = 0; #genZ = 0; #genH = 0;
 
-  /* eğrilik durumu (viraj olayları) */
-  #rng = mulberry(0xC0FFEE);
+  /* eğrilik durumu (viraj olayları) — her oturumda farklı yol için rastgele tohum */
+  #rng = mulberry((Math.random()*4294967296) >>> 0);
   #curCurv = 0;      // o anki uygulanan eğrilik (rad/m)
   #targetCurv = 0;   // hedeflenen eğrilik
   #segLeft = 24;     // sonraki viraj kararına kalan mesafe (m)

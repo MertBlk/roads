@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Sonsuz Yol</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20">
 <script type="importmap">
 {
   "imports": {
@@ -15,15 +15,36 @@
 </script>
 </head>
 <body>
+<!-- köşe marka -->
+<div id="brand">sonsuz yol</div>
+
+<!-- minimal hız göstergesi (sol alt) -->
 <div id="hud">
-  <div id="speed">0<span> km/s</span></div>
+  <div id="gauge">
+    <svg viewBox="0 0 130 130">
+      <circle id="gaugeBg" cx="65" cy="65" r="58"/>
+      <circle id="gaugeFg" cx="65" cy="65" r="58"/>
+    </svg>
+    <div id="gaugeText">
+      <div id="speed">0</div>
+      <div id="unit">km/s</div>
+    </div>
+  </div>
   <div id="dist">0.0 km</div>
-  <div id="weather">Açık</div>
-  <div class="hud-sep"></div>
-  <div class="hud-label">Hava Durumu</div>
-  <div id="weatherOpts" class="opts"></div>
 </div>
-<div id="help">↑ gaz &nbsp;·&nbsp; ↓ fren &nbsp;·&nbsp; ← → direksiyon &nbsp;·&nbsp; Boşluk el freni</div>
+
+<!-- ayarlar dişlisi + çekmece (sağ üst) -->
+<button id="gear" aria-label="Ayarlar">
+  <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm9.4 4a7.4 7.4 0 00-.13-1.3l2.03-1.58-2-3.46-2.39.96a7.4 7.4 0 00-2.25-1.3L15.9 2h-4l-.36 2.02a7.4 7.4 0 00-2.25 1.3l-2.39-.96-2 3.46 2.03 1.58a7.5 7.5 0 000 2.6L2.9 15.6l2 3.46 2.39-.96c.68.55 1.44.99 2.25 1.3L11.9 22h4l.36-2.02a7.4 7.4 0 002.25-1.3l2.39.96 2-3.46-2.03-1.58c.09-.42.13-.86.13-1.3z" fill="currentColor"/></svg>
+</button>
+<div id="panel" class="hidden">
+  <div id="panelTitle">Ayarlar</div>
+  <div class="panel-sec">Hava Durumu</div>
+  <div id="weatherOpts" class="opts"></div>
+  <div class="panel-sec">Kontroller</div>
+  <div class="panel-hint">↑ gaz · ↓ fren<br>← → direksiyon<br>Boşluk el freni · M ses</div>
+</div>
+
 <div id="touch">
   <div class="tbtn" id="tl">◀</div>
   <div class="tbtn" id="tr">▶</div>
@@ -32,8 +53,14 @@
   <div class="tbtn" id="tg">▲</div>
 </div>
 
-<script>console.log('%c✓ index.html yüklendi', 'color:#4ea1f2;font-weight:bold');</script>
-<script type="module" src="src/main.js?v=5"></script>
+<script>
+  // ayarlar çekmecesi aç/kapa
+  addEventListener('DOMContentLoaded', () => {
+    const gear = document.getElementById('gear'), panel = document.getElementById('panel');
+    gear.addEventListener('click', () => panel.classList.toggle('hidden'));
+  });
+</script>
+<script type="module" src="src/main.js?v=20"></script>
 
 </body>
 </html>

@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { CAMERA } from './config.js?v=5';
-import { Input } from './input.js?v=5';
-import { Hud } from './hud.js?v=5';
-import { WeatherPicker } from './picker.js?v=5';
-import { PostFX } from './postfx.js?v=5';
-import { Road } from './world/road.js?v=5';
-import { Environment } from './world/environment.js?v=5';
-import { Weather } from './world/weather.js?v=5';
-import { ChunkManager } from './world/chunks.js?v=5';
-import { Car } from './car.js?v=5';
+import { CAMERA } from './config.js?v=20';
+import { Input } from './input.js?v=20';
+import { Hud } from './hud.js?v=20';
+import { WeatherPicker } from './picker.js?v=20';
+import { Audio } from './audio.js?v=20';
+import { PostFX } from './postfx.js?v=20';
+import { Road } from './world/road.js?v=20';
+import { Environment } from './world/environment.js?v=20';
+import { Weather } from './world/weather.js?v=20';
+import { ChunkManager } from './world/chunks.js?v=20';
+import { Car } from './car.js?v=20';
 
 console.log('%cSONSUZ YOL — build: dünya-sürüş + drift + gece-gündüz', 'color:#f2914e;font-weight:bold');
 
@@ -43,6 +44,7 @@ road.extendTo(600);
 const chunks = new ChunkManager(scene, road);
 const car    = new Car(scene, road);
 const picker = new WeatherPicker(weather);
+const audio  = new Audio();
 
 /* ============ döngü ============ */
 const camTarget = new THREE.Vector3();
@@ -68,6 +70,7 @@ function animate(now){
   weather.update(dt, camera.position);              // gün-gece + hava: güneş yönü ve renkler
   env.update(camera.position, car.group.position, dt);  // güneş/ay/ışık konumları
   hud.update(dt, car);
+  audio.update(dt, {ratio: car.speedRatio, throttle: input.up, drift: car.drift, rain: weather.rainLevel});
 
   postfx.render(dt);
 }

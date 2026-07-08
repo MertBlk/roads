@@ -56,18 +56,52 @@ export class Environment {
     this.stars = new THREE.Points(starGeo, this.starMat);
     scene.add(this.stars);
 
-    /* uzak dağ silüetleri */
+    /* uzak dağlar: karlı, engebeli, atmosferik — sahne ışığıyla aydınlanır
+       (Lambert + flatShading), böylece gün-gece ile uyumlu kalır */
     this.backdrop = new THREE.Group();
     scene.add(this.backdrop);
-    const mtnMatA = new THREE.MeshBasicMaterial({color:0x2b1c40, fog:false, toneMapped:false});
-    const mtnMatB = new THREE.MeshBasicMaterial({color:0x412a52, fog:false, toneMapped:false});
-    for(let i=0;i<26;i++){
-      const a = i/26*Math.PI*2 + (i%3)*0.09;
-      const r = 620 + (i%5)*75;
-      const h = 95 + (i*37)%130;
-      const m = new THREE.Mesh(new THREE.ConeGeometry(130+(i%4)*50, h, 5), i%2?mtnMatA:mtnMatB);
-      m.position.set(Math.cos(a)*r, h/2-45, Math.sin(a)*r);
-      m.rotation.y = i*1.3;
+    /* emissive taban: uzak dağlar yağmurda/gecede siyaha düşmesin, puslu kalsın */
+    const mtnMat = new THREE.MeshLambertMaterial({vertexColors:true, fog:false, flatShading:true,
+                                                  emissive:new THREE.Color(0.11,0.14,0.19)});
+
+    const rockLow  = new THREE.Color(0.15,0.19,0.16);   // ormanlık etek
+    const rockMid  = new THREE.Color(0.32,0.31,0.31);   // çıplak kaya
+    const snow     = new THREE.Color(0.86,0.89,0.96);   // kar
+    const haze     = new THREE.Color(0.56,0.63,0.73);   // atmosferik pus
+
+    const buildMountain = (radius, height, seg, hazeAmt, snowLine, green) => {
+      const geo = new THREE.ConeGeometry(radius, height, seg, 3);
+      const pos = geo.attributes.position, col = [];
+      const base = rockLow.clone(); if(green) base.lerp(new THREE.Color(0.18,0.26,0.15), 0.6);
+      for(let i=0;i<pos.count;i++){
+        const t = (pos.getY(i) + height/2)/height;        // 0 etek .. 1 zirve
+        const c = base.clone().lerp(rockMid, t*t);
+        if(t > snowLine) c.lerp(snow, Math.min((t-snowLine)/(1-snowLine), 1));
+        const baseHaze = Math.min(hazeAmt + (1-t)*(1-t)*0.55, 1);   // taban ufuk pusuna karışır
+        c.lerp(haze, baseHaze);
+        col.push(c.r, c.g, c.b);
+      }
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      geo.computeVertexNormals();
+      return geo;
+    };
+
+    /* uzak karlı zirveler */
+    for(let i=0;i<20;i++){
+      const a = i/20*Math.PI*2 + (i%3)*0.11, r = 760 + (i%5)*90;
+      const h = 150 + (i*53)%150;
+      const m = new THREE.Mesh(buildMountain(150+(i%4)*60, h, 7, 0.5, 0.6, false), mtnMat);
+      m.position.set(Math.cos(a)*r, h/2-60, Math.sin(a)*r);
+      m.rotation.y = i*1.3; m.scale.x = 0.8 + (i%3)*0.2;
+      this.backdrop.add(m);
+    }
+    /* yakın ormanlık tepeler (derinlik) */
+    for(let i=0;i<16;i++){
+      const a = i/16*Math.PI*2 + 0.2, r = 540 + (i%4)*70;
+      const h = 70 + (i*37)%80;
+      const m = new THREE.Mesh(buildMountain(140+(i%3)*55, h, 6, 0.18, 1.2, true), mtnMat);
+      m.position.set(Math.cos(a)*r, h/2-52, Math.sin(a)*r);
+      m.rotation.y = i*0.9; m.scale.x = 0.85 + (i%3)*0.18;
       this.backdrop.add(m);
     }
 
@@ -84,7 +118,8 @@ export class Environment {
         c.add(b);
       }
       const a = i/14*Math.PI*2, r = 340 + (i%4)*95;
-      c.position.set(Math.cos(a)*r, 135+(i%5)*32, Math.sin(a)*r);
+      c.position.set(Math.cos(a)*r, 135+(i%5)*32, Math.sin(a)*r)
+      ;
       this.backdrop.add(c);
     }
 
@@ -108,7 +143,7 @@ export class Environment {
   update(cameraPos, carPos, dt){
     this.sky.position.copy(cameraPos);
     this.backdrop.position.set(cameraPos.x, 0, cameraPos.z);
-    this.backdrop.rotation.y += dt*0.0025;   // bulutlar/dağlar çok yavaş kayar
+    this.backdrop.rotation.y += dt*0.0009;   // bulutlar/dağlar çok yavaş kayar
     this.stars.position.copy(cameraPos);
 
     /* güneş ve ay: gök kubbesi üzerinde, yönleri gün-gece döngüsünden gelir */

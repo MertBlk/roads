@@ -3,8 +3,9 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { POSTFX } from './config.js?v=5';
+import { POSTFX } from './config.js?v=20';
 
 /* Vignette + film greni + hafif sıcak renk derecelendirme.
    Ton eşlemeden (OutputPass) önce, lineer uzayda çalışır. */
@@ -26,6 +27,9 @@ const GradeShader = {
     void main(){
       vec4 col = texture2D(tDiffuse, vUv);
       col.rgb *= vec3(1.04, 1.00, 0.96);                 // hafif sıcak ton
+      float luma = dot(col.rgb, vec3(0.299,0.587,0.114));
+      col.rgb = mix(vec3(luma), col.rgb, 0.88);          // hafif desatürasyon (filmik)
+      col.rgb = col.rgb*0.94 + 0.022;                    // siyahları kaldır (puslu, yumuşak kontrast)
       float dist = length(vUv - 0.5);                    // vignette
       float vig  = smoothstep(0.82, 0.42, dist);
       col.rgb *= mix(1.0, vig, uVignette);
@@ -45,6 +49,13 @@ export class PostFX {
     this.composer.setSize(innerWidth, innerHeight);
 
     this.composer.addPass(new RenderPass(scene, camera));
+
+    /* derinlik bulanıklığı (DoF): uzağı yumuşatır, "dreamy" odak */
+    this.bokeh = new BokehPass(scene, camera, {
+      focus: POSTFX.dofFocus, aperture: POSTFX.dofAperture, maxblur: POSTFX.dofMaxBlur,
+      width: innerWidth, height: innerHeight,
+    });
+    this.composer.addPass(this.bokeh);
 
     this.bloom = new UnrealBloomPass(
       new THREE.Vector2(innerWidth, innerHeight),

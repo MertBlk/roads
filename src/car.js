@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ROAD, PHYSICS } from './config.js?v=5';
+import { ROAD, PHYSICS } from './config.js?v=20';
 
 /* Araç: model kurulumu + sürüş fiziği.
    Durum (S, lat, speed...) bu sınıfın içindedir; dışarıya update() sonrası
@@ -231,4 +231,5 @@ export class Car {
 
   get distanceKm(){ return (this.S - this.startS)/1000; }
   get speedKmh(){ return this.speed*3.6; }
+  get speedRatio(){ return this.speed / PHYSICS.maxSpeedRoad; }
 }
